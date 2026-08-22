@@ -1,0 +1,14 @@
+ticket_id,timestamp,category,priority,customer_segment,region,description,status,sentiment
+TCK-8831,2026-08-22T09:12:00Z,PAYMENT,CRITICAL,ENTERPRISE,WEST,Payment gateway times out on iOS app checkout screen during OTP submit,OPEN,NEGATIVE
+TCK-8832,2026-08-22T09:20:00Z,CHECKOUT,HIGH,MID_MARKET,WEST,Cards failing with error code ERR_3DS2_TOKEN_INVALID after update,OPEN,NEGATIVE
+TCK-8833,2026-08-22T09:35:00Z,PAYMENT,CRITICAL,ENTERPRISE,WEST,Bulk order purchase failed on mobile web. Corporate card declined with internal timeout,OPEN,NEGATIVE
+TCK-8834,2026-08-22T09:48:00Z,PAYMENT,HIGH,RETAIL,SOUTH,UPI Intent flow spinning indefinitely on Android checkout modal,OPEN,NEGATIVE
+TCK-8835,2026-08-22T10:05:00Z,CHECKOUT,CRITICAL,MID_MARKET,WEST,Mobile checkout button freezes after entering CVV on Safari,OPEN,NEGATIVE
+TCK-8836,2026-08-22T10:14:00Z,PAYMENT,HIGH,ENTERPRISE,NORTH,Payment failed notification received but bank account debited,OPEN,NEGATIVE
+TCK-8837,2026-08-22T10:29:00Z,PAYMENT,CRITICAL,RETAIL,WEST,Cannot complete purchase on iPhone. Getting 'Gateway Handshake Exception',OPEN,NEGATIVE
+TCK-8838,2026-08-22T10:45:00Z,CHECKOUT,MEDIUM,SMB,EAST,Cart total rounding mismatch on checkout review screen,RESOLVED,NEUTRAL
+TCK-8839,2026-08-22T11:02:00Z,PAYMENT,CRITICAL,ENTERPRISE,WEST,VP of Procurement unable to renew subscription via mobile web portal,OPEN,NEGATIVE
+TCK-8840,2026-08-22T11:18:00Z,PAYMENT,HIGH,MID_MARKET,WEST,Repeated OTP failures specifically on mobile devices since 8:30 AM,OPEN,NEGATIVE
+TCK-8820,2026-08-21T11:00:00Z,DELIVERY,LOW,RETAIL,NORTH,Courier tracking link not updating for order #49102,RESOLVED,NEUTRAL
+TCK-8821,2026-08-21T15:30:00Z,LOGIN,MEDIUM,SMB,SOUTH,Reset password email took 10 minutes to arrive,RESOLVED,NEUTRAL
+TCK-8822,2026-08-20T14:10:00Z,REFUND,LOW,RETAIL,EAST,Requested invoice copy for tax filing,RESOLVED,POSITIVE

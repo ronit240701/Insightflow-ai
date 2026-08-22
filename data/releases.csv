@@ -1,0 +1,6 @@
+release_id,release_name,deployment_time,affected_component,description,deployed_by,status
+REL-2026-08-01,Checkout Service v4.2.0,2026-08-22T08:15:00Z,Payment Gateway & Mobile SDK,Upgraded 3DS2 tokenization and mobile web payment adapter,DevOps Pipeline (prod-deploy),DEPLOYED
+REL-2026-08-02,Catalog Search v3.8.1,2026-08-21T14:30:00Z,Elasticsearch Indexer,Search relevance weight tuning for holiday categories,DevOps Pipeline (prod-deploy),DEPLOYED
+REL-2026-08-03,User Auth & SSO v2.4.0,2026-08-20T10:00:00Z,OAuth2 Service,Added biometric passkey support for iOS/Android apps,DevOps Pipeline (prod-deploy),DEPLOYED
+REL-2026-08-04,Inventory Sync v1.9.4,2026-08-19T22:00:00Z,WMS Integration,Async stock availability worker concurrency bump,DevOps Pipeline (prod-deploy),DEPLOYED
+REL-2026-08-05,Marketing Pixel Engine v1.2,2026-08-18T16:45:00Z,Tag Manager,Updated attribution tags for Google & Meta campaigns,DevOps Pipeline (prod-deploy),DEPLOYED

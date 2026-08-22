@@ -1,0 +1,9 @@
+customer_id,customer_name,segment,region,account_value,churn_risk,complaint_count,last_contact,notes
+CUST-1001,Apex Global Tech,ENTERPRISE,WEST,4500000,HIGH,3,2026-08-22T09:40:00Z,Reported checkout timeout on executive renewal order. Key account at risk.
+CUST-1002,Zenith Logistics,ENTERPRISE,WEST,3800000,HIGH,2,2026-08-22T10:15:00Z,Payment failed twice for fleet maintenance SaaS subscription. Escalated to TAM.
+CUST-1003,Starlight Retailers,MID_MARKET,WEST,1950000,HIGH,2,2026-08-22T10:30:00Z,Mobile checkout failure blocked scheduled inventory bulk buy.
+CUST-1004,BlueWave Media,MID_MARKET,SOUTH,1200000,MEDIUM,1,2026-08-22T09:55:00Z,Reported UPI payment lag on mobile app.
+CUST-1005,Nexus Financials,ENTERPRISE,NORTH,5200000,LOW,0,2026-08-21T16:00:00Z,Annual contract successfully renewed on Desktop Web.
+CUST-1006,Vanguard Systems,ENTERPRISE,EAST,4100000,LOW,0,2026-08-20T11:20:00Z,Regular monthly usage review completed. Positive satisfaction.
+CUST-1007,Pioneer BioTech,MID_MARKET,WEST,1800000,MEDIUM,1,2026-08-22T11:00:00Z,Purchasing team reported card transaction retry loop on mobile.
+CUST-1008,Horizon E-Commerce,SMB,WEST,850000,HIGH,2,2026-08-22T10:40:00Z,Checkout failure on mobile browser during morning promo window.

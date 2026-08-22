@@ -1,0 +1,268 @@
+// Prisma schema for InsightFlow AI
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  name       String
+  email      String   @unique
+  role       String   @default("ANALYST") // ADMIN, ANALYST, EXECUTIVE, OPERATOR
+  department String   @default("Business Intelligence")
+  avatar     String?
+  createdAt  DateTime @default(now())
+}
+
+model Kpi {
+  id                  String       @id @default(cuid())
+  name                String
+  code                String       @unique // REVENUE, ORDERS, CONVERSION_RATE, ACTIVE_CUSTOMERS, AOV, PAYMENT_SUCCESS_RATE, COMPLAINTS
+  description         String
+  unit                String       @default("₹") // ₹, %, count, etc.
+  format              String       @default("currency") // currency, percentage, number
+  category            String       @default("Financial") // Financial, Growth, Operations, Product, Risk
+  frequency           String       @default("daily") // hourly, daily, weekly
+  isMonitored         Boolean      @default(true)
+  targetValue         Float        @default(0)
+  currentValue        Float        @default(0)
+  previousValue       Float        @default(0)
+  changePercent       Float        @default(0)
+  currentAnomalyScore Float        @default(0)
+  status              String       @default("NORMAL") // NORMAL, WATCH, SIGNIFICANT, CRITICAL
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  metrics             KpiMetric[]
+  anomalies           Anomaly[]
+  investigations      Investigation[]
+}
+
+model KpiMetric {
+  id               String   @id @default(cuid())
+  kpiId            String
+  timestamp        DateTime
+  actualValue      Float
+  expectedValue    Float
+  baselineLow      Float
+  baselineHigh     Float
+  deviationPercent Float
+  isAnomaly        Boolean  @default(false)
+  anomalyScore     Float    @default(0)
+  kpi              Kpi      @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+
+  @@index([kpiId, timestamp])
+}
+
+model Anomaly {
+  id                String          @id @default(cuid())
+  kpiId             String
+  detectedAt        DateTime        @default(now())
+  title             String
+  description       String
+  baselineValue     Float
+  actualValue       Float
+  differenceValue   Float
+  differencePercent Float
+  severity          String          @default("SIGNIFICANT") // NORMAL, WATCH, SIGNIFICANT, CRITICAL
+  anomalyScore      Float           @default(75) // 0 - 100
+  status            String          @default("ACTIVE") // ACTIVE, INVESTIGATING, RESOLVED, IGNORED
+  kpi               Kpi             @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+  investigations    Investigation[]
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+model Investigation {
+  id               String           @id @default(cuid())
+  anomalyId        String
+  kpiId            String
+  title            String
+  status           String           @default("COMPLETED") // STARTED, ANALYZING, COMPLETED, APPROVED, REJECTED
+  summary          String
+  leadingCause     String
+  confidenceScore  Float            @default(87) // 0 - 100
+  uncertaintyNotes String
+  causalAssessment String           @default("Strong supporting multi-signal correlation. Engineering rollback required to confirm causal link.")
+  startedAt        DateTime         @default(now())
+  completedAt      DateTime?
+  analystName      String           @default("Harit (Lead Analyst)")
+  anomaly          Anomaly          @relation(fields: [anomalyId], references: [id], onDelete: Cascade)
+  kpi              Kpi              @relation(fields: [kpiId], references: [id], onDelete: Cascade)
+  hypotheses       Hypothesis[]
+  evidenceItems    EvidenceItem[]
+  recommendations  Recommendation[]
+  auditLogs        AuditLog[]
+  feedbacks        Feedback[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model Hypothesis {
+  id                  String         @id @default(cuid())
+  investigationId     String
+  rank                Int            @default(1)
+  title               String
+  description         String
+  confidenceScore     Float          @default(80) // 0 - 100
+  evidenceStrength    Float          @default(85)
+  temporalAlignment   Float          @default(90)
+  metricCorrelation   Float          @default(88)
+  crossSourceScore    Float          @default(84)
+  contradictorySignals String?
+  affectedDimensions  String         @default("[]") // JSON string of dimensions
+  status              String         @default("VALIDATED") // VALIDATED, PLAUSIBLE, REJECTED
+  investigation       Investigation  @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+  evidenceItems       EvidenceItem[]
+  recommendations     Recommendation[]
+  createdAt           DateTime       @default(now())
+}
+
+model EvidenceItem {
+  id              String         @id @default(cuid())
+  investigationId String
+  hypothesisId    String?
+  source          String         // WAREHOUSE, PRODUCT_ANALYTICS, SUPPORT_TICKETS, CRM, RELEASES, DOCUMENTS
+  title           String
+  metricName      String?
+  metricChange    String?
+  deltaPercent    Float?
+  confidence      Float          @default(85)
+  timestamp       DateTime?
+  citationRef     String         // e.g. "Release-2026-08A", "Zendesk-8831", "Mixpanel-Mobile-Checkout"
+  rawDataJson     String?        // JSON string of underlying records
+  hypothesis      Hypothesis?    @relation(fields: [hypothesisId], references: [id], onDelete: SetNull)
+  investigation   Investigation  @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+  createdAt       DateTime       @default(now())
+}
+
+model ReleaseEvent {
+  id                 String   @id @default(cuid())
+  releaseId          String   @unique
+  releaseName        String
+  deploymentTime     DateTime
+  affectedComponent  String
+  description        String
+  deployedBy         String   @default("CI/CD Pipeline")
+  status             String   @default("DEPLOYED")
+  createdAt          DateTime @default(now())
+}
+
+model SupportTicket {
+  id              String   @id @default(cuid())
+  ticketId        String   @unique
+  timestamp       DateTime
+  category        String   // PAYMENT, CHECKOUT, LOGIN, DELIVERY, REFUND
+  priority        String   // CRITICAL, HIGH, MEDIUM, LOW
+  customerSegment String   // ENTERPRISE, MID_MARKET, SMB, RETAIL
+  region          String   // NORTH, SOUTH, EAST, WEST
+  description     String
+  status          String   @default("OPEN")
+  sentiment       String   @default("NEGATIVE")
+  createdAt       DateTime @default(now())
+}
+
+model CrmRecord {
+  id             String   @id @default(cuid())
+  customerId     String   @unique
+  customerName   String
+  segment        String   // ENTERPRISE, SMB, VIP
+  region         String   // NORTH, SOUTH, EAST, WEST
+  accountValue   Float
+  churnRisk      String   // HIGH, MEDIUM, LOW
+  complaintCount Int      @default(0)
+  lastContact    DateTime @default(now())
+  notes          String
+  createdAt      DateTime @default(now())
+}
+
+model ProductAnalytic {
+  id              String   @id @default(cuid())
+  date            DateTime
+  device          String   // MOBILE_IOS, MOBILE_ANDROID, DESKTOP_WEB, TABLET
+  channel         String   // DIRECT, ORGANIC, PAID_SEARCH, SOCIAL, EMAIL
+  sessions        Int
+  conversions     Int
+  conversionRate  Float
+  paymentAttempts Int
+  paymentFailures Int
+  failureRate     Float
+  createdAt       DateTime @default(now())
+}
+
+model Recommendation {
+  id               String        @id @default(cuid())
+  investigationId  String
+  hypothesisId     String?
+  title            String
+  description      String
+  priority         String        @default("CRITICAL") // CRITICAL, HIGH, MEDIUM, LOW
+  suggestedOwner   String        @default("Engineering (Checkout Team)")
+  status           String        @default("PENDING_APPROVAL") // PROPOSED, PENDING_APPROVAL, APPROVED, IN_PROGRESS, COMPLETED, REJECTED
+  rationale        String
+  estimatedImpact  String        @default("Estimated recovery: +₹38.4 lakh / week")
+  estimatedValue   Float         @default(3840000)
+  approvedBy       String?
+  approvedAt       DateTime?
+  rejectedReason   String?
+  investigation    Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+  hypothesis       Hypothesis?   @relation(fields: [hypothesisId], references: [id], onDelete: SetNull)
+  actions          ActionItem[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model ActionItem {
+  id               String          @id @default(cuid())
+  recommendationId String?
+  title            String
+  description      String
+  priority         String          @default("HIGH")
+  ownerTeam        String          @default("Engineering")
+  assignee         String?         @default("David Chen (Lead Architect)")
+  status           String          @default("PENDING_APPROVAL") // PROPOSED, PENDING_APPROVAL, APPROVED, IN_PROGRESS, COMPLETED, REJECTED
+  dueDate          DateTime?
+  kpiAffected      String          @default("Revenue (West/Mobile)")
+  resolutionNotes  String?
+  recommendation   Recommendation? @relation(fields: [recommendationId], references: [id], onDelete: SetNull)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model AuditLog {
+  id              String         @id @default(cuid())
+  investigationId String?
+  actionType      String         // ANOMALY_DETECTED, DECOMPOSITION_COMPLETED, HYPOTHESES_GENERATED, EVIDENCE_CORRELATED, RECOMMENDATION_APPROVED, ACTION_DISPATCHED, FEEDBACK_SUBMITTED
+  actor           String         @default("System (InsightFlow Engine)")
+  timestamp       DateTime       @default(now())
+  description     String
+  metadataJson    String?
+  investigation   Investigation? @relation(fields: [investigationId], references: [id], onDelete: SetNull)
+}
+
+model Feedback {
+  id                 String        @id @default(cuid())
+  investigationId    String
+  rating             Int           @default(5) // 1 - 5
+  isUseful           String        @default("YES") // YES, PARTIALLY, NO
+  selectedHypothesis String?
+  actualRootCause    String?
+  notes              String?
+  createdAt          DateTime      @default(now())
+  investigation      Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+}
+
+model DataSource {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   // SALES_WAREHOUSE, PRODUCT_ANALYTICS, SUPPORT_TICKETS, CRM, RELEASES, CUSTOM_CSV
+  status      String   @default("CONNECTED") // CONNECTED, SYNCING, ERROR
+  recordCount Int      @default(0)
+  lastSyncAt  DateTime @default(now())
+  configJson  String?
+  createdAt   DateTime @default(now())
+}
